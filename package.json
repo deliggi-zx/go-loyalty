@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "capawesome:build": "echo Kapusta usa server.url remoto - se omite el build web",
     "start": "next start",
     "lint": "next lint",
     "cap:add:android": "cap add android",
