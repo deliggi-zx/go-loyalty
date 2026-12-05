@@ -72,7 +72,7 @@ export function DomusPropertyFilters({
 
   return (
     <div className="bg-white rounded-xl border border-stone-200 p-3 space-y-3">
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
         <div className="space-y-1">
           <label className={labelClass}>Operación</label>
           <select

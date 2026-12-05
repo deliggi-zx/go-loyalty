@@ -22,9 +22,13 @@ export default async function PreciosPage({
       getProductCatalog(org.id),
     ]);
 
+    // Mismo ancho que el catálogo de abajo (ver ProductCatalog): las
+    // inmobiliarias se abren en tablet, el resto queda igual.
+    const isRealEstate = isRealEstateOrg(org);
+
     return (
       <div>
-        <div className="max-w-lg mx-auto px-4 pt-4">
+        <div className={`${isRealEstate ? "max-w-lg md:max-w-3xl lg:max-w-5xl" : "max-w-lg"} mx-auto px-4 pt-4`}>
           <Link
             href={`/${params.slug}`}
             className="inline-block text-sm text-stone-500 hover:text-stone-800 transition-colors"
@@ -39,7 +43,7 @@ export default async function PreciosPage({
           categories={categories}
           primaryColor={org.primary_color ?? "#f59e0b"}
           initialCategoryId={searchParams.categoria ?? null}
-          isRealEstate={isRealEstateOrg(org)}
+          isRealEstate={isRealEstate}
         />
 
         {/* Fase 5 "Mundo Bike": el chat también vive acá, a diferencia

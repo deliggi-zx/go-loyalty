@@ -66,7 +66,7 @@ export default async function ProductoPage({
     showRequisitos && product.rental_active ? org.rental_requirements_text : null;
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-4 space-y-5">
+    <div className={`${isRealEstate ? "max-w-lg md:max-w-3xl" : "max-w-lg"} mx-auto px-4 py-4 space-y-5`}>
       <Link
         href={`/${params.slug}/precios`}
         className="inline-block text-sm text-stone-500 hover:text-stone-800 transition-colors"
@@ -75,7 +75,15 @@ export default async function ProductoPage({
       </Link>
 
       <div className="rounded-2xl overflow-hidden border border-stone-200">
-        <ProductImageCarousel images={images} alt={product.name} primaryColor={primary} />
+        <ProductImageCarousel
+          images={images}
+          alt={product.name}
+          primaryColor={primary}
+          // Inmobiliarias en tablet: con la ficha más ancha, una foto
+          // cuadrada ocuparía toda la pantalla del iPad acostado — 4:3 es
+          // el formato natural de las fotos de propiedades.
+          className={isRealEstate ? "aspect-square md:aspect-[4/3]" : undefined}
+        />
       </div>
 
       <div className="space-y-1">

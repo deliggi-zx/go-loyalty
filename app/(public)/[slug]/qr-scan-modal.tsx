@@ -29,11 +29,18 @@ function extractToken(raw: string): string {
   return raw.trim();
 }
 
-// Escáner de QR de fidelización. En la app nativa (Capacitor) usa la cámara
-// real del celular vía ML Kit — esta es la pieza de funcionalidad nativa
-// genuina que Apple exige (guideline 4.2) para no rechazar una app que
-// envuelve una web. En el navegador (sitio normal, sin empaquetar) usa la
-// cámara web + jsQR, así la función sigue andando también fuera de la app.
+// Escáner de QR de fidelización. En la app nativa de Android usa la cámara
+// real del celular vía ML Kit. En iOS NO: el proyecto iOS usa Swift Package
+// Manager y @capacitor-mlkit/barcode-scanning solo soporta CocoaPods, así
+// que el plugin nativo no existe en la app de iPhone/iPad y la llamada
+// fallaría con "not implemented". En iOS (app nativa, WKWebView) y en el
+// navegador común se usa la cámara web + jsQR — en la app de iOS el permiso
+// de cámara lo pide el sistema con el texto de NSCameraUsageDescription
+// (ios/App/App/Info.plist).
+function usesMlKitScanner(): boolean {
+  return Capacitor.getPlatform() === "android";
+}
+
 export function QrScanModal({ isOpen, onClose, primaryColor = "#0d9488" }: QrScanModalProps) {
   const [status, setStatus] = useState<Status>("scanning");
   const [message, setMessage] = useState<string | null>(null);
@@ -60,10 +67,10 @@ export function QrScanModal({ isOpen, onClose, primaryColor = "#0d9488" }: QrSca
     }
   }, []);
 
-  // Camino nativo: ML Kit abre su propia vista de cámara del sistema y nos
-  // devuelve el texto leído — no dibujamos nosotros ningún visor acá.
+  // Camino nativo (solo Android): ML Kit abre su propia vista de cámara del
+  // sistema y nos devuelve el texto leído — no dibujamos ningún visor acá.
   useEffect(() => {
-    if (!isOpen || !Capacitor.isNativePlatform()) return;
+    if (!isOpen || !usesMlKitScanner()) return;
     let cancelled = false;
 
     (async () => {
@@ -99,9 +106,10 @@ export function QrScanModal({ isOpen, onClose, primaryColor = "#0d9488" }: QrSca
     };
   }, [isOpen, handleToken]);
 
-  // Camino web: cámara del navegador + lectura cuadro a cuadro con jsQR.
+  // Camino web (navegador y app de iOS): cámara + lectura cuadro a cuadro
+  // con jsQR.
   useEffect(() => {
-    if (!isOpen || Capacitor.isNativePlatform()) return;
+    if (!isOpen || usesMlKitScanner()) return;
     let cancelled = false;
 
     (async () => {
@@ -172,7 +180,7 @@ export function QrScanModal({ isOpen, onClose, primaryColor = "#0d9488" }: QrSca
 
   if (!isOpen) return null;
 
-  const isNative = Capacitor.isNativePlatform();
+  const isNative = usesMlKitScanner();
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center">

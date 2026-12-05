@@ -206,6 +206,12 @@ export default async function TenantPage({
 
   const primary = org.primary_color ?? "#f59e0b";
 
+  // Ancho del contenido: las inmobiliarias se abren en tablet/escritorio
+  // (iPad de la app nativa de Kapusta) en vez de quedar en la columna de
+  // celular con todo el costado vacío. En celular (< md) es el mismo
+  // max-w-lg de siempre; el resto de las orgs no cambia en ningún tamaño.
+  const contentWidth = isDomus ? "max-w-lg md:max-w-3xl lg:max-w-5xl" : "max-w-lg";
+
   return (
     <>
       {/* Ajuste login-como-ícono (genérico, ver DOMUS_VISION.md pendiente
@@ -222,11 +228,11 @@ export default async function TenantPage({
           que Gym2) — el mensaje apunta ahí en vez de "arriba". */}
       {hasFeature(org, "crm_leads") &&
         (user ? (
-          <div id="consultas" className="max-w-lg mx-auto px-4 pt-4">
+          <div id="consultas" className={`${contentWidth} mx-auto px-4 pt-4`}>
             <GeneralInquiryForm slug={params.slug} orgId={org.id} primaryColor={primary} />
           </div>
         ) : (
-          <p id="consultas" className="max-w-lg mx-auto px-4 pt-4 text-xs text-stone-400 text-center">
+          <p id="consultas" className={`${contentWidth} mx-auto px-4 pt-4 text-xs text-stone-400 text-center`}>
             Iniciá sesión desde el ícono de arriba para hacer una consulta.
           </p>
         ))}
@@ -251,7 +257,7 @@ export default async function TenantPage({
           sin carruseles activos, así que no agrega nada para Bike/Gym2/
           Corner/Huellitas/Cafetería/Bicicletería hoy. */}
       {productCarousels.length > 0 && (
-        <div className="max-w-lg mx-auto px-4 pt-4 space-y-8">
+        <div className={`${contentWidth} mx-auto px-4 pt-4 space-y-8`}>
           {productCarousels.map((carousel) => (
             <ProductRail
               key={carousel.id}
@@ -276,7 +282,7 @@ export default async function TenantPage({
           genérico, no hace falta estar atado a hasGymFeatures. Si la org no
           cargó about_text, no renderiza nada (ver GymAboutSection). */}
       {(hasGymFeatures || org.about_text) && (
-        <div className={hasGymFeatures ? "max-w-5xl mx-auto px-4 pt-6" : "max-w-lg mx-auto px-4 pt-6"}>
+        <div className={hasGymFeatures ? "max-w-5xl mx-auto px-4 pt-6" : `${contentWidth} mx-auto px-4 pt-6`}>
           <GymAboutSection
             aboutText={org.about_text}
             bannerUrl={org.banner_url}
@@ -303,7 +309,7 @@ export default async function TenantPage({
           <div
             id="nuevos-ingresos"
             className={
-              (hasGymFeatures ? "max-w-5xl mx-auto" : isBike ? "" : "max-w-lg mx-auto") +
+              (hasGymFeatures ? "max-w-5xl mx-auto" : isBike ? "" : `${contentWidth} mx-auto`) +
               " scroll-mt-16"
             }
           >
@@ -326,7 +332,7 @@ export default async function TenantPage({
             sección se renderiza, así la pestaña nunca apunta a la nada
             aunque en el momento no haya ningún destacado). */}
         {(promoItems.length > 0 || featuredProducts.length > 0) && (
-          <div className="max-w-lg mx-auto space-y-4">
+          <div className={`${contentWidth} mx-auto space-y-4`}>
             {promoItems.map((item) => {
               if (!item.image_url) return null;
               return isBike ? (
@@ -382,7 +388,7 @@ export default async function TenantPage({
       )}
 
       {/* Footer */}
-      <div className="max-w-lg mx-auto px-4 pb-8 pt-2 space-y-4">
+      <div className={`${contentWidth} mx-auto px-4 pb-8 pt-2 space-y-4`}>
         <SocialLinks
           facebookUrl={org.facebook_url}
           instagramUrl={org.instagram_url}

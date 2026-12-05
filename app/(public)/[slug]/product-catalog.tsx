@@ -223,7 +223,7 @@ export function ProductCatalog({
     : "Todavía no hay productos cargados en esta categoría.";
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
+    <div className={`${isDomus ? "max-w-lg md:max-w-3xl lg:max-w-5xl" : "max-w-lg"} mx-auto px-4 py-6 space-y-5`}>
       {isDomus ? (
         <DomusPropertyFilters
           filters={domusFilters}
@@ -277,7 +277,7 @@ export function ProductCatalog({
       {displayProducts.length === 0 ? (
         <p className="text-center text-sm text-stone-400 py-16">{emptyMessage}</p>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className={`grid grid-cols-2 gap-4 ${isDomus ? "md:grid-cols-3 lg:grid-cols-4" : ""}`}>
           {displayProducts.map((product) => {
             // Fase video: la card de la grilla renderiza con <img>, así
             // que se salta cualquier item de tipo 'video' al elegir la

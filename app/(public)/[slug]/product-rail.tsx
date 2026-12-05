@@ -278,7 +278,7 @@ export function ProductRail({
                   ? `/${slug}/producto/${product.id}`
                   : catalogHref
               }
-              className="shrink-0 w-36 sm:w-44 snap-start rounded-2xl overflow-hidden bg-white shadow-sm border border-stone-200 hover:shadow-md transition-shadow"
+              className={`shrink-0 w-36 sm:w-44 ${isDomus ? "md:w-52 lg:w-56" : ""} snap-start rounded-2xl overflow-hidden bg-white shadow-sm border border-stone-200 hover:shadow-md transition-shadow`}
             >
               <div className="aspect-square bg-stone-100 flex items-center justify-center overflow-hidden">
                 {product.imageUrl ? (
