@@ -24,18 +24,19 @@ export interface ProductReservationState {
   isConfirmed: boolean;
 }
 
+// Vía RPC (SECURITY DEFINER): domus_property_reservations tiene RLS y
+// cada cliente solo ve sus propias reservas; estas funciones devuelven
+// solo el estado / los ids de producto, sin datos del cliente.
 export async function getProductReservationState(productId: string): Promise<ProductReservationState> {
   const supabase = createClient();
-  const { data } = await supabase
-    .from("domus_property_reservations")
-    .select("status")
-    .eq("product_id", productId)
-    .in("status", RESERVATION_ACTIVE_STATUSES)
-    .maybeSingle();
+  const { data } = await supabase.rpc("domus_product_reservation_status", {
+    p_product: productId,
+  });
+  const status = (data as string | null) ?? null;
 
   return {
-    hasActiveReservation: !!data,
-    isConfirmed: data?.status === "confirmada",
+    hasActiveReservation: !!status,
+    isConfirmed: status === "confirmada",
   };
 }
 
@@ -45,10 +46,8 @@ export async function getProductReservationState(productId: string): Promise<Pro
 export async function getConfirmedReservedProductIds(productIds: string[]): Promise<Set<string>> {
   if (productIds.length === 0) return new Set();
   const supabase = createClient();
-  const { data } = await supabase
-    .from("domus_property_reservations")
-    .select("product_id")
-    .in("product_id", productIds)
-    .eq("status", "confirmada");
-  return new Set((data ?? []).map((r) => r.product_id));
+  const { data } = await supabase.rpc("domus_confirmed_reserved_products", {
+    p_ids: productIds,
+  });
+  return new Set(((data ?? []) as string[]).map((id) => String(id)));
 }

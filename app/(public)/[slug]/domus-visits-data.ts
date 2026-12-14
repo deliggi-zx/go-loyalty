@@ -57,14 +57,16 @@ async function getAgentRangesForDate(orgId: string, dateYmd: string): Promise<Ag
 // cliente ya pidió y está esperando confirmación no se le puede ofrecer a
 // otro cliente (mismo criterio que el índice único parcial en DB).
 async function getTakenSlotsForDate(orgId: string, dateYmd: string): Promise<Set<string>> {
+  // Vía RPC (SECURITY DEFINER): la tabla tiene RLS y cada cliente solo ve
+  // sus propias visitas; la función devuelve solo agente + hora tomada,
+  // sin datos del cliente, para poder restar horarios ajenos.
   const supabase = createClient();
-  const { data } = await supabase
-    .from("domus_property_visits")
-    .select("agent_profile_id, visit_time")
-    .eq("org_id", orgId)
-    .eq("visit_date", dateYmd)
-    .in("status", ["pending", "confirmed"]);
-  return new Set((data ?? []).map((v) => `${v.agent_profile_id}|${v.visit_time.slice(0, 5)}`));
+  const { data } = await supabase.rpc("domus_taken_visit_slots", {
+    p_org: orgId,
+    p_date: dateYmd,
+  });
+  const rows = (data ?? []) as { agent_profile_id: string; visit_time: string }[];
+  return new Set(rows.map((v) => `${v.agent_profile_id}|${v.visit_time.slice(0, 5)}`));
 }
 
 // Horarios libres de un día puntual, unión de TODOS los agentes de la
