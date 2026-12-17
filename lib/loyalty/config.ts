@@ -31,6 +31,9 @@ export const LOYALTY_TYPE_LABELS: Record<string, string> = {
   manual_review: "Dejó una reseña",
   manual_adjustment: "Ajuste manual",
   earn: "Compra",
+  // QR de puntos de la oficina (app de iOS de Kapusta): lo acredita la
+  // función claim_office_qr de Supabase, tabla loyalty_qr_codes.
+  office_qr: "Visitó la oficina",
 };
 
 export function loyaltyTypeLabel(type: string): string {
